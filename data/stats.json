@@ -3,25 +3,25 @@
   "generated": "2026-12-18",
   "source": "PotReport 1.4, phone GPS",
   "totals": {
-    "distance_km": 1.56,
-    "riding_time_h": 0.06,
-    "avg_kmh": 25.7,
+    "distance_km": 1.74,
+    "riding_time_h": 0.07,
+    "avg_kmh": 25.2,
     "top_kmh": 48.7,
     "riding_days": 1,
     "rides": 2,
-    "pct_time_under_40": 95.4,
-    "pct_time_under_45": 98.2,
+    "pct_time_under_40": 96.0,
+    "pct_time_under_45": 98.4,
     "pct_time_under_50": 100.0,
     "streak_under_50_days": 1,
     "best_streak_under_50_days": 1
   },
   "daily": [
-    {"date": "2026-12-18", "distance_km": 1.56, "riding_time_min": 3.6, "avg_kmh": 25.7, "top_kmh": 48.7, "rides": 2, "pct_under_40": 95.4, "pct_under_45": 98.2, "pct_under_50": 100.0, "top_under_50": true}
+    {"date": "2026-12-18", "distance_km": 1.74, "riding_time_min": 4.1, "avg_kmh": 25.2, "top_kmh": 48.7, "rides": 2, "pct_under_40": 96.0, "pct_under_45": 98.4, "pct_under_50": 100.0, "top_under_50": true}
   ],
   "monthly": [
-    {"month": "2026-12", "riding_days": 1, "distance_km": 1.56, "riding_time_min": 3.6, "avg_kmh": 25.7, "top_kmh": 48.7, "rides": 2, "pct_under_40": 95.4, "pct_under_45": 98.2, "pct_under_50": 100.0}
+    {"month": "2026-12", "riding_days": 1, "distance_km": 1.74, "riding_time_min": 4.1, "avg_kmh": 25.2, "top_kmh": 48.7, "rides": 2, "pct_under_40": 96.0, "pct_under_45": 98.4, "pct_under_50": 100.0}
   ],
   "yearly": [
-    {"year": "2026", "riding_days": 1, "distance_km": 1.56, "riding_time_min": 3.6, "avg_kmh": 25.7, "top_kmh": 48.7, "rides": 2, "pct_under_40": 95.4, "pct_under_45": 98.2, "pct_under_50": 100.0}
+    {"year": "2026", "riding_days": 1, "distance_km": 1.74, "riding_time_min": 4.1, "avg_kmh": 25.2, "top_kmh": 48.7, "rides": 2, "pct_under_40": 96.0, "pct_under_45": 98.4, "pct_under_50": 100.0}
   ]
 }
