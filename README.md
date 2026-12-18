@@ -2,7 +2,9 @@
 
 My motorcycle riding in numbers, recorded by my phone's GPS with my own app, PotReport. I try to stay under 40 km/h.
 
-Updated 2026-12-18.
+**[Open the dashboard](https://alivirgo.github.io/bike-stats/)**: charts, a riding calendar and records, updated live from the app.
+
+Data up to 2026-12-18.
 
 No rides published yet.
 

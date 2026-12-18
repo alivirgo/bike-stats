@@ -1,9 +1,10 @@
 {
   "schema": 1,
   "generated": "2026-12-18",
+  "source": "PotReport 1.4, phone GPS",
   "totals": {
-    "distance_km": 0.0,
-    "riding_time_h": 0.0,
+    "distance_km": 0.00,
+    "riding_time_h": 0.00,
     "avg_kmh": null,
     "top_kmh": null,
     "riding_days": 0,

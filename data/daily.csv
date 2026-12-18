@@ -1,1 +1,1 @@
-date,distance_km,riding_time_min,avg_kmh,top_kmh,rides,pct_under_40,pct_under_45,pct_under_50,top_under_50
+Date,Distance (km),Riding time (min),Average (km/h),Top (km/h),Rides,Time under 40 (%),Time under 45 (%),Time under 50 (%),Top under 50
