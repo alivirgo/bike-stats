@@ -79,7 +79,9 @@ h3 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
 .meter { height: 8px; border-radius: 4px; background: var(--track); margin-top: 10px; overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--bar); border-radius: 4px; }
 .seg { display: flex; gap: 2px; height: 28px; margin-top: 26px; }
-.seg div { border-radius: 4px; display: flex; align-items: center; padding: 0 8px; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: visible; min-width: 0; }
+.seg div { flex: 0 0 auto; border-radius: 4px; display: flex; align-items: center; padding: 0; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; min-width: 3px; }
+.seg div span { padding: 0 8px; }
+.limit .v .sw { width: 10px; height: 10px; margin-right: 8px; vertical-align: middle; position: relative; top: -3px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--sub); font-size: 13px; margin-top: 10px; }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
 .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
@@ -169,7 +171,7 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
     </section>
 
     <section aria-labelledby="h-limits">
-      <h2 id="h-limits">Riding time at or under the limit</h2>
+      <h2 id="h-limits">Riding time by speed (the three add up to 100%)</h2>
       <div class="limits" id="limits"></div>
       <div class="seg" id="seg" role="img"></div>
       <div class="legend" id="segLegend"></div>
@@ -339,12 +341,31 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
   function rows(list) {
     return list.map(function (r) { return '<div class="row"><span class="k">' + esc(r[0]) + "</span><span>" + esc(r[1]) + "</span></div>"; }).join("");
   }
+  // The three speed bands. Shares come from the "at or under 40" and "at or under 50" percentages.
+  var BANDS = [
+    { name: "0 to 40", c: "var(--bar)", ink: "var(--surface)" },
+    { name: "41 to 50", c: "var(--mid2)", ink: "var(--ink)" },
+    { name: "Over 50", c: "var(--over)", ink: "#ffffff" }
+  ];
+  /** [0-40, 41-50, over 50] in percent, rounded to 0.1 so that they add up to exactly 100; null when unknown. */
+  function bands(u40, u50) {
+    if (u40 == null || u50 == null || isNaN(u40) || isNaN(u50)) return null;
+    var a = Math.min(100, Math.max(0, u40)), c = Math.min(100, Math.max(0, 100 - u50));
+    var raw = [a, Math.max(0, 100 - a - c), c];
+    var sum = raw[0] + raw[1] + raw[2];
+    raw = raw.map(function (v) { return v * 1000 / sum; }); // in tenths of a percent
+    var out = raw.map(Math.floor), left = 1000 - out[0] - out[1] - out[2];
+    raw.map(function (v, i) { return { i: i, r: v - Math.floor(v) }; })
+      .sort(function (x, y) { return y.r - x.r; })
+      .slice(0, left).forEach(function (x) { out[x.i] += 1; });
+    return out.map(function (v) { return v / 10; });
+  }
   function dayTip(d, date) {
     if (!d) return "<b>" + esc(dayLabel(date)) + "</b><span class='k'>No riding</span>";
     return "<b>" + esc(dayLabel(date)) + "</b>" + rows([
       ["Distance", km(d.distance_km) + " km"], ["Riding time", hm(d.riding_time_min)],
       ["Average", num(d.avg_kmh, 1) + " km/h"], ["Top", num(d.top_kmh, 1) + " km/h"],
-      ["At or under 40", pct(d.pct_under_40)], ["Rides", d.rides]
+      ["0 to 40 km/h", pct(bandsOf(d)[0])], ["41 to 50 km/h", pct(bandsOf(d)[1])], ["Over 50 km/h", pct(bandsOf(d)[2])], ["Rides", d.rides]
     ]);
   }
 
@@ -364,41 +385,39 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
       tile(num(t.rides), "", "Rides") +
       tile(t.riding_days ? km(t.distance_km / t.riding_days) : "–", "km", "Per riding day");
 
-    var p = LIMITS.map(function (l) { return t["pct_time_under_" + l]; });
-    $("limits").innerHTML = LIMITS.map(function (l, i) {
-      var v = p[i];
-      return '<div class="limit"><div class="v">' + pct(v) + '</div><div class="l">at or under ' + l + ' km/h</div>' +
-        '<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (v == null ? 0 : v) + '" aria-label="Riding time at or under ' + l + ' km/h"><i style="width:' + (v == null ? 0 : v) + '%"></i></div></div>';
+    // Where the riding time went, in three bands that add up to 100%: 0-40, 41-50, over 50.
+    var split = bands(t.pct_time_under_40, t.pct_time_under_50);
+    var parts = BANDS.map(function (b, i) { return { name: b.name, v: split ? split[i] : null, c: b.c, ink: b.ink }; });
+    $("limits").innerHTML = parts.map(function (x) {
+      var v = x.v;
+      return '<div class="limit"><div class="v"><i class="sw" style="background:' + x.c + '"></i>' + pct(v) + '</div><div class="l">' + esc(x.name) + ' km/h</div>' +
+        '<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (v == null ? 0 : v) + '" aria-label="Share of riding time, ' + esc(x.name) + ' km/h"><i style="width:' + (v == null ? 0 : v) + '%;background:' + x.c + '"></i></div></div>';
     }).join("");
 
-    // Where the time went, in bands: at or under 40, 41-45, 46-50, over 50.
     var seg = $("seg"), leg = $("segLegend");
     seg.innerHTML = ""; leg.innerHTML = "";
-    if (p[0] == null) { seg.style.display = "none"; return; }
+    if (!split) { seg.style.display = "none"; return; }
     seg.style.display = "";
-    var parts = [
-      { name: "At or under 40", v: p[0], c: "var(--bar)", ink: "var(--surface)" },
-      { name: "41 to 45", v: Math.max(0, p[1] - p[0]), c: "var(--mid1)", ink: "var(--surface)" },
-      { name: "46 to 50", v: Math.max(0, p[2] - p[1]), c: "var(--mid2)", ink: "var(--ink)" },
-      { name: "Over 50", v: Math.max(0, 100 - p[2]), c: "var(--over)", ink: "#ffffff" }
-    ];
     seg.setAttribute("aria-label", "Riding time by speed: " + parts.map(function (x) { return x.name + " km/h " + nf1.format(x.v) + "%"; }).join(", "));
-    parts.forEach(function (x) {
-      if (x.v <= 0.05) return;
+    // Each block is exactly its share of the width (after the 2 px gaps); only a share too small to see is drawn 3 px wide.
+    var shown = parts.filter(function (x) { return x.v > 0; });
+    shown.forEach(function (x) {
       var b = document.createElement("div");
-      b.style.flex = x.v + " 1 0";
+      b.style.width = "calc((100% - " + (2 * (shown.length - 1)) + "px) * " + (x.v / 100) + ")";
       b.style.background = x.c;
       b.style.color = x.ink;
       b.setAttribute("tabindex", "0");
       var label = nf1.format(x.v) + "%";
-      b.textContent = label;
+      var span = document.createElement("span");
+      span.textContent = label;
+      b.appendChild(span);
       seg.appendChild(b);
       b.addEventListener("pointermove", function (e) { showTip("<b>" + esc(x.name) + " km/h</b>" + rows([["Share of riding time", label]]), e.clientX, e.clientY); });
       b.addEventListener("pointerleave", hideTip);
       b.addEventListener("focus", function () { var r = b.getBoundingClientRect(); showTip("<b>" + esc(x.name) + " km/h</b>" + rows([["Share of riding time", label]]), r.left + r.width / 2, r.top); });
       b.addEventListener("blur", hideTip);
       // A block too narrow for its number prints none (the tooltip and the tables still have it).
-      requestAnimationFrame(function () { if (b.scrollWidth > b.clientWidth + 1) b.textContent = ""; });
+      requestAnimationFrame(function () { if (span.offsetWidth > b.clientWidth) span.textContent = ""; });
     });
     parts.forEach(function (x) {
       leg.insertAdjacentHTML("beforeend", '<span><i class="sw" style="background:' + x.c + '"></i>' + esc(x.name) + " km/h</span>");
@@ -594,11 +613,13 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
   }
 
   // ---------------------------------------------------------------- tables
+  function bandsOf(a) { return bands(a.pct_under_40, a.pct_under_50) || [null, null, null]; }
   function aggCells(a) {
+    var b = bandsOf(a);
     return "<td>" + km(a.distance_km) + " km</td><td>" + hm(a.riding_time_min) + "</td><td>" + num(a.avg_kmh, 1) + "</td><td" + (a.top_kmh >= 50.5 ? ' class="over"' : "") + ">" + num(a.top_kmh, 1) +
-      "</td><td>" + num(a.rides) + "</td><td>" + pct(a.pct_under_40) + "</td><td>" + pct(a.pct_under_45) + "</td><td>" + pct(a.pct_under_50) + "</td>";
+      "</td><td>" + num(a.rides) + "</td><td>" + pct(b[0]) + "</td><td>" + pct(b[1]) + "</td><td" + (b[2] > 0 ? ' class="over"' : "") + ">" + pct(b[2]) + "</td>";
   }
-  var AGG_HEAD = "<th>Distance</th><th>Riding time</th><th>Avg km/h</th><th>Top km/h</th><th>Rides</th><th>≤ 40</th><th>≤ 45</th><th>≤ 50</th>";
+  var AGG_HEAD = "<th>Distance</th><th>Riding time</th><th>Avg km/h</th><th>Top km/h</th><th>Rides</th><th>0–40</th><th>41–50</th><th>Over 50</th>";
   function renderTables(d) {
     $("years").innerHTML = "<thead><tr><th>Year</th><th>Days</th>" + AGG_HEAD + "</tr></thead><tbody>" +
       (d.yearly.length ? d.yearly.slice().reverse().map(function (y) { return "<tr><td>" + esc(y.year) + "</td><td>" + y.riding_days + "</td>" + aggCells(y) + "</tr>"; }).join("") : '<tr><td colspan="10">No rides yet</td></tr>') + "</tbody>";
