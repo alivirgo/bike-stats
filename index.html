@@ -11,7 +11,7 @@
   color-scheme: light;
   --surface: #ffffff;
   --ink: #1a1a1a;
-  --sub: #666666;
+  --sub: #4f4f4f;
   --faint: #9a9a9a;
   --grid: #e7e7e7;
   --axis: #c2c2c2;
@@ -29,7 +29,7 @@
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --surface: #161616; --ink: #efefef; --sub: #9c9c9c; --faint: #6f6f6f; --grid: #2c2c2c; --axis: #474747;
+    --surface: #161616; --ink: #efefef; --sub: #b8b8b8; --faint: #6f6f6f; --grid: #2c2c2c; --axis: #474747;
     --line: #2c2c2c; --track: #242424; --bar: #e8e8e8; --over: #eb6263; --mid1: #a8a8a8; --mid2: #5f5f5f; --top: #8f8f8f;
     --heat0: #232323; --heat1: #3d3d3d; --heat2: #5e5e5e; --heat3: #8a8a8a; --heat4: #b8b8b8; --heat5: #ececec;
     --tip-bg: #efefef; --tip-ink: #111111; --tip-sub: #555555; --good: #53c556;
@@ -37,32 +37,37 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface: #161616; --ink: #efefef; --sub: #9c9c9c; --faint: #6f6f6f; --grid: #2c2c2c; --axis: #474747;
+  --surface: #161616; --ink: #efefef; --sub: #b8b8b8; --faint: #6f6f6f; --grid: #2c2c2c; --axis: #474747;
   --line: #2c2c2c; --track: #242424; --bar: #e8e8e8; --over: #eb6263; --mid1: #a8a8a8; --mid2: #5f5f5f; --top: #8f8f8f;
   --heat0: #232323; --heat1: #3d3d3d; --heat2: #5e5e5e; --heat3: #8a8a8a; --heat4: #b8b8b8; --heat5: #ececec;
   --tip-bg: #efefef; --tip-ink: #111111; --tip-sub: #555555; --good: #53c556;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--surface); color: var(--ink); }
-body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+body { font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
 header.top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 28px 0 8px; flex-wrap: wrap; }
 h1 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
 .lede { color: var(--sub); margin: 4px 0 0; max-width: 620px; }
-.status { color: var(--sub); font-size: 13px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.status { color: var(--sub); font-size: 14px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); display: inline-block; }
 .status.live .dot { background: var(--good); box-shadow: 0 0 0 0 var(--good); animation: pulse 2s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-@media (prefers-reduced-motion: reduce) { .status.live .dot { animation: none; } }
-button.theme { font: inherit; font-size: 13px; color: var(--sub); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .status.live .dot, .riding.on .dot { animation: none; } }
+.riding { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 18px; font-weight: 600; line-height: 1.35; }
+.riding[hidden] { display: none; }
+.riding .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--faint); flex: none; margin-top: 6px; }
+.riding.on .dot { background: var(--good); animation: pulse 2s infinite; }
+.riding small { display: block; font-weight: 400; color: var(--sub); font-size: 15px; margin-top: 2px; }
+button.theme { font: inherit; font-size: 14px; color: var(--sub); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
 button.theme:hover { color: var(--ink); border-color: var(--axis); }
 section { border-top: 1px solid var(--line); padding: 28px 0 32px; }
 section:first-of-type { border-top: 0; }
-h2 { font-size: 13.5px; font-weight: 600; color: var(--sub); margin: 0 0 18px; letter-spacing: 0.01em; }
-h3 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
-.note { color: var(--sub); font-size: 13px; margin: 2px 0 0; }
+h2 { font-size: 18px; font-weight: 600; color: var(--ink); margin: 0 0 16px; }
+h3 { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
+.note { color: var(--sub); font-size: 15px; margin: 4px 0 0; }
 
 .hero { display: grid; grid-template-columns: minmax(220px, 1.1fr) 2fr; gap: 28px 40px; align-items: end; }
 .hero .big { font-size: 64px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
@@ -71,20 +76,20 @@ h3 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 28px; }
 .tile .v { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
 .tile .v small { font-size: 14px; font-weight: 500; color: var(--sub); margin-left: 3px; }
-.tile .l { color: var(--sub); font-size: 13px; margin-top: 3px; }
+.tile .l { color: var(--sub); font-size: 15px; margin-top: 3px; }
 
 .limits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 28px; }
 .limit .v { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
-.limit .l { color: var(--sub); font-size: 13px; }
+.limit .l { color: var(--sub); font-size: 15px; }
 .meter { height: 8px; border-radius: 4px; background: var(--track); margin-top: 10px; overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--bar); border-radius: 4px; }
-.seg { display: flex; gap: 2px; height: 28px; margin-top: 26px; }
-.seg div { flex: 0 0 auto; border-radius: 4px; display: flex; align-items: center; padding: 0; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; min-width: 3px; }
+.seg { display: flex; gap: 2px; height: 32px; margin-top: 26px; }
+.seg div { flex: 0 0 auto; border-radius: 4px; display: flex; align-items: center; padding: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; min-width: 3px; }
 .seg div span { padding: 0 8px; }
-.limit .v .sw { width: 10px; height: 10px; margin-right: 8px; vertical-align: middle; position: relative; top: -3px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--sub); font-size: 13px; margin-top: 10px; }
+.limit .v .sw { width: 12px; height: 12px; margin-right: 8px; vertical-align: middle; position: relative; top: -3px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--sub); font-size: 15px; margin-top: 10px; }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
-.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
 .sw.line { height: 2px; width: 16px; border-radius: 1px; }
 .sw.dotk { width: 9px; height: 9px; border-radius: 50%; }
 
@@ -96,13 +101,13 @@ h3 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
 .chain i.over { background: var(--over); }
 
 .ctrl { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
-.ctrl button { font: inherit; font-size: 13px; color: var(--sub); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.ctrl button { font: inherit; font-size: 15px; color: var(--sub); background: none; border: 1px solid var(--axis); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
 .ctrl button[aria-pressed="true"] { color: var(--surface); background: var(--ink); border-color: var(--ink); }
 .ctrl button:hover:not([aria-pressed="true"]) { color: var(--ink); border-color: var(--axis); }
 .chart { position: relative; margin-top: 12px; }
 .chart svg { display: block; width: 100%; overflow: visible; }
 .chart + .chart-h { margin-top: 30px; }
-svg text { font: 11px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--sub); font-variant-numeric: tabular-nums; }
+svg text { font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--sub); font-variant-numeric: tabular-nums; }
 svg .grid { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
 svg .base { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
 svg .ref { stroke: var(--sub); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
@@ -110,36 +115,44 @@ svg .cross { stroke: var(--axis); stroke-width: 1; }
 .empty { color: var(--sub); padding: 30px 0; }
 
 .cal { overflow-x: auto; padding-bottom: 4px; }
-.heatkey { display: flex; align-items: center; gap: 4px; color: var(--sub); font-size: 12px; margin-top: 10px; flex-wrap: wrap; }
+.heatkey { display: flex; align-items: center; gap: 4px; color: var(--sub); font-size: 14px; margin-top: 10px; flex-wrap: wrap; }
 .heatkey i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 
 .tablewrap { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
 th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
-th { color: var(--sub); font-weight: 500; font-size: 12.5px; }
+th { color: var(--sub); font-weight: 600; font-size: 14px; }
 th:first-child, td:first-child { text-align: left; padding-left: 0; }
 td.over { color: var(--over); }
 tbody tr:hover td { background: color-mix(in srgb, var(--ink) 4%, transparent); }
-.more { font: inherit; font-size: 13.5px; background: none; border: 0; padding: 10px 0 0; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.more { font: inherit; font-size: 16px; background: none; border: 0; padding: 10px 0 0; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; }
 ul.how { margin: 0; padding-left: 18px; color: var(--ink); }
 ul.how li { margin: 0 0 8px; }
 ul.how li span { color: var(--sub); }
 .files a { display: inline-block; margin-right: 18px; }
-footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1px solid var(--line); }
+footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1px solid var(--line); }
 
-#tip { position: fixed; pointer-events: none; z-index: 10; background: var(--tip-bg); color: var(--tip-ink); font-size: 12.5px; line-height: 1.45; padding: 8px 10px; border-radius: 6px; max-width: 240px; opacity: 0; transition: opacity .08s; font-variant-numeric: tabular-nums; }
+#tip { position: fixed; pointer-events: none; z-index: 10; background: var(--tip-bg); color: var(--tip-ink); font-size: 14px; line-height: 1.45; padding: 9px 11px; border-radius: 6px; max-width: 260px; opacity: 0; transition: opacity .08s; font-variant-numeric: tabular-nums; }
 #tip b { font-weight: 600; display: block; margin-bottom: 2px; }
 #tip .k { color: var(--tip-sub); }
 #tip .row { display: flex; justify-content: space-between; gap: 14px; }
 
 @media (max-width: 760px) {
+  body { font-size: 17px; }
+  .wrap { padding: 0 18px; }
+  .lede { font-size: 16px; }
+  .tile .v { font-size: 28px; }
+  .tile .l, .limit .l, .legend, .note { font-size: 16px; }
+  th, td { padding: 10px 6px; }
+  th:last-child, td:last-child { padding-right: 0; }
+  .opt, .wide, #seg, #segLegend { display: none !important; }
   .hero { grid-template-columns: 1fr; }
   .hero .big { font-size: 52px; }
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .cols2 { grid-template-columns: 1fr; }
   .limits { grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .limit .v { font-size: 26px; }
+  .limit .v { font-size: 28px; }
   .streak { grid-template-columns: 1fr; }
 }
 @media print { .ctrl, button.theme, .more { display: none; } section { break-inside: avoid; } }
@@ -147,10 +160,11 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
 </head>
 <body>
 <div class="wrap">
+  <div class="riding" id="riding" role="status" aria-live="polite" hidden><span class="dot"></span><span id="ridingText"></span></div>
   <header class="top">
     <div>
       <h1>Bike stats</h1>
-      <p class="lede">My motorcycle riding in numbers, recorded by my phone's GPS and published live by my app, PotReport. I try to stay under 40 km/h.</p>
+      <p class="lede">My motorbike rides, recorded live by my phone. I try to stay under 40 km/h.</p>
     </div>
     <div style="display:flex;gap:14px;align-items:center">
       <div class="status" id="status"><span class="dot"></span><span id="statusText">Loading…</span></div>
@@ -171,14 +185,14 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
     </section>
 
     <section aria-labelledby="h-limits">
-      <h2 id="h-limits">Riding time by speed (the three add up to 100%)</h2>
+      <h2 id="h-limits">Riding time by speed</h2>
       <div class="limits" id="limits"></div>
       <div class="seg" id="seg" role="img"></div>
       <div class="legend" id="segLegend"></div>
     </section>
 
     <section aria-labelledby="h-streak">
-      <h2 id="h-streak">Days in a row with top speed at or under 50 km/h</h2>
+      <h2 id="h-streak">Days in a row under 50 km/h</h2>
       <div class="streak">
         <div class="v" id="streak">–</div>
         <div>
@@ -196,17 +210,15 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
         <button type="button" data-days="365" aria-pressed="false">1 year</button>
         <button type="button" data-days="0" aria-pressed="false">All</button>
       </div>
-      <h3>Distance</h3>
-      <p class="note">Kilometres ridden each day</p>
-      <div class="legend"><span><i class="sw" style="background:var(--bar)"></i>Top speed 50 km/h or less</span><span><i class="sw" style="background:var(--over)"></i>Top speed over 50 km/h</span></div>
+      <h3>Kilometres each day</h3>
+      <div class="legend"><span><i class="sw" style="background:var(--bar)"></i>Stayed under 50</span><span><i class="sw" style="background:var(--over)"></i>Went over 50</span></div>
       <div class="chart" id="distChart"></div>
-      <h3 style="margin-top:34px">Speed</h3>
-      <p class="note">Average while moving, and the day's top speed, against 40, 45 and 50 km/h</p>
-      <div class="legend"><span><i class="sw line" style="background:var(--bar)"></i>Average while moving</span><span><i class="sw dotk" style="background:var(--top)"></i>Top speed</span></div>
+      <h3 style="margin-top:34px">Speed each day (km/h)</h3>
+      <div class="legend"><span><i class="sw line" style="background:var(--bar)"></i>Average</span><span><i class="sw dotk" style="background:var(--top)"></i>Top speed</span></div>
       <div class="chart" id="speedChart"></div>
     </section>
 
-    <section aria-labelledby="h-cal">
+    <section class="wide" aria-labelledby="h-cal">
       <h2 id="h-cal">The last 12 months</h2>
       <div class="cal" id="cal"></div>
       <div class="heatkey" id="heatkey"></div>
@@ -228,11 +240,9 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
       <div>
         <h2>How it is measured</h2>
         <ul class="how">
-          <li>Speed comes from the phone's GPS, one reading a second. <span>It is smoothed over 3 seconds, so one bad reading doesn't count.</span></li>
-          <li>Riding time is time moving. <span>Waiting at lights isn't part of it, and walking after parking isn't recorded at all.</span></li>
-          <li>"At or under 40" is the share of riding time at 40 km/h or less. <span>A speed shown as 41 or more counts as over.</span></li>
-          <li>A riding day keeps the streak going when its top speed is 50 km/h or less. <span>Days without riding don't break it.</span></li>
-          <li>Only these numbers are published. <span>No places, routes or times of day.</span></li>
+          <li>Speed comes from my phone's GPS.</li>
+          <li>Riding time counts only time moving, not waiting at lights.</li>
+          <li>Only these numbers are shared, and whether I'm riding now. <span>No places or routes.</span></li>
         </ul>
       </div>
       <div>
@@ -251,7 +261,7 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var LIMITS = [40, 45, 50];
+  var LIMITS = [40, 50];
   var state = { data: null, days: 30, showAllDays: false, updated: null };
 
   // ---------------------------------------------------------------- where the data is
@@ -274,18 +284,25 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
   /** The newest commit on main via the API, then the file at exactly that commit: always fresh, never a stale cache. */
   function load() {
     if (dataUrl) return getJson(dataUrl, { cache: "no-store" }).then(function (d) { return { data: d, updated: null }; });
-    if (!owner) return getJson("data/stats.json", { cache: "no-store" }).then(function (d) { return { data: d, updated: null }; });
+    if (!owner) return Promise.all([
+      getJson("data/stats.json", { cache: "no-store" }),
+      getJson("data/live.json", { cache: "no-store" }).catch(function () { return null; })
+    ]).then(function (x) { return { data: x[0], updated: null, live: x[1] }; });
     var api = "https://api.github.com/repos/" + owner + "/" + repo + "/branches/main";
     return getJson(api, { cache: "no-cache", headers: { Accept: "application/vnd.github+json" } }).then(function (b) {
       var sha = b.commit.sha;
       var when = b.commit.commit && b.commit.commit.committer ? new Date(b.commit.commit.committer.date) : null;
-      return getJson("https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + sha + "/data/stats.json").then(function (d) {
-        return { data: d, updated: when };
+      var raw = "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + sha + "/data/";
+      return Promise.all([getJson(raw + "stats.json"), getJson(raw + "live.json").catch(function () { return null; })]).then(function (x) {
+        return { data: x[0], updated: when, live: x[1] };
       });
     }).catch(function () {
       // API limit reached (60 an hour per visitor): the branch copy, at most a few minutes old.
-      return getJson("https://raw.githubusercontent.com/" + owner + "/" + repo + "/main/data/stats.json?t=" + Date.now(), { cache: "no-store" })
-        .then(function (d) { return { data: d, updated: null }; });
+      var raw = "https://raw.githubusercontent.com/" + owner + "/" + repo + "/main/data/";
+      return Promise.all([
+        getJson(raw + "stats.json?t=" + Date.now(), { cache: "no-store" }),
+        getJson(raw + "live.json?t=" + Date.now(), { cache: "no-store" }).catch(function () { return null; })
+      ]).then(function (x) { return { data: x[0], updated: null, live: x[1] }; });
     });
   }
 
@@ -306,6 +323,7 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
   function parseDay(s) { var p = s.split("-"); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
   function iso(d) { return d.toISOString().slice(0, 10); }
   function dayLabel(d) { return WEEKDAYS[d.getUTCDay()] + " " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear(); }
+  function tableDay(d) { return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + (d.getUTCFullYear() !== new Date().getFullYear() ? " " + d.getUTCFullYear() : ""); }
   function shortDay(d) { return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()]; }
   function monthLabel(s) { var p = s.split("-"); return MONTHS[+p[1] - 1] + " " + p[0]; }
   function ago(d) {
@@ -379,7 +397,7 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
     var hours = t.riding_time_h == null ? null : t.riding_time_h * 60;
     $("tiles").innerHTML =
       tile(hm(hours), "", "Riding time") +
-      tile(num(t.avg_kmh, 1), "km/h", "Average while moving") +
+      tile(num(t.avg_kmh, 1), "km/h", "Average speed") +
       tile(num(t.top_kmh, 1), "km/h", "Top speed") +
       tile(num(t.riding_days), "", "Riding days") +
       tile(num(t.rides), "", "Rides") +
@@ -438,7 +456,7 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
       chain.appendChild(i);
     });
     $("streakNote").textContent = (best != null ? "Best: " + num(best) + (best === 1 ? " day" : " days") + ". " : "") +
-      (last.length ? "Squares: the last " + last.length + " riding days, red when the top speed went over 50 km/h." : "No riding days yet.");
+      (last.length ? "A red square is a day over 50 km/h." : "No riding days yet.");
   }
 
   // ---------------------------------------------------------------- charts
@@ -471,7 +489,7 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
     var n = days.length, want = Math.min(n, Math.max(2, Math.floor(svg.clientWidth / 110) || 5));
     var step = Math.max(1, Math.round((n - 1) / (want - 1)));
     for (var i = 0; i < n; i += step) {
-      var tx = el("text", { x: xOf(i), y: base + 17, "text-anchor": i === 0 ? "start" : "middle" }, svg);
+      var tx = el("text", { x: xOf(i), y: base + 20, "text-anchor": i === 0 ? "start" : "middle" }, svg);
       tx.textContent = shortDay(days[i].date);
     }
   }
@@ -479,7 +497,7 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
   function distanceChart(host, days) {
     host.innerHTML = "";
     if (!days.length) { host.innerHTML = '<div class="empty">No rides yet.</div>'; return; }
-    var W = host.clientWidth || 600, H = 210, L = 36, R = 8, T = 10, B = 26;
+    var W = host.clientWidth || 600, H = 210, L = 42, R = 8, T = 10, B = 30;
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, height: H, role: "img" }, host);
     var max = 0; days.forEach(function (x) { if (x.d && x.d.distance_km > max) max = x.d.distance_km; });
     var step = niceStep(Math.max(max, 1), 4), top = Math.ceil(Math.max(max, 1) / step) * step;
@@ -524,7 +542,7 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
     host.innerHTML = "";
     var pts = []; days.forEach(function (x, i) { if (x.d && x.d.avg_kmh != null) pts.push({ i: i, d: x.d, date: x.date }); });
     if (!pts.length) { host.innerHTML = '<div class="empty">No rides yet.</div>'; return; }
-    var W = host.clientWidth || 600, H = 230, L = 36, R = 58, T = 12, B = 26;
+    var W = host.clientWidth || 600, H = 230, L = 42, R = 64, T = 12, B = 30;
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, height: H, role: "img" }, host);
     var max = 60; pts.forEach(function (p) { if (p.d.top_kmh > max) max = p.d.top_kmh; });
     var step = niceStep(max, 4), top = Math.ceil(max / step) * step;
@@ -616,18 +634,18 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
   function bandsOf(a) { return bands(a.pct_under_40, a.pct_under_50) || [null, null, null]; }
   function aggCells(a) {
     var b = bandsOf(a);
-    return "<td>" + km(a.distance_km) + " km</td><td>" + hm(a.riding_time_min) + "</td><td>" + num(a.avg_kmh, 1) + "</td><td" + (a.top_kmh >= 50.5 ? ' class="over"' : "") + ">" + num(a.top_kmh, 1) +
-      "</td><td>" + num(a.rides) + "</td><td>" + pct(b[0]) + "</td><td>" + pct(b[1]) + "</td><td" + (b[2] > 0 ? ' class="over"' : "") + ">" + pct(b[2]) + "</td>";
+    return "<td>" + km(a.distance_km) + "</td><td class=\"opt\">" + hm(a.riding_time_min) + "</td><td>" + num(a.avg_kmh, 1) + "</td><td" + (a.top_kmh >= 50.5 ? ' class="over"' : "") + ">" + num(a.top_kmh, 1) +
+      "</td><td class=\"opt\">" + num(a.rides) + "</td><td>" + pct(b[0]) + "</td><td class=\"opt\">" + pct(b[1]) + "</td><td" + (b[2] > 0 ? ' class="over"' : "") + ">" + pct(b[2]) + "</td>";
   }
-  var AGG_HEAD = "<th>Distance</th><th>Riding time</th><th>Avg km/h</th><th>Top km/h</th><th>Rides</th><th>0–40</th><th>41–50</th><th>Over 50</th>";
+  var AGG_HEAD = "<th>Km</th><th class=\"opt\">Time</th><th>Avg</th><th>Top</th><th class=\"opt\">Rides</th><th>0–40</th><th class=\"opt\">41–50</th><th>Over 50</th>";
   function renderTables(d) {
-    $("years").innerHTML = "<thead><tr><th>Year</th><th>Days</th>" + AGG_HEAD + "</tr></thead><tbody>" +
-      (d.yearly.length ? d.yearly.slice().reverse().map(function (y) { return "<tr><td>" + esc(y.year) + "</td><td>" + y.riding_days + "</td>" + aggCells(y) + "</tr>"; }).join("") : '<tr><td colspan="10">No rides yet</td></tr>') + "</tbody>";
-    $("months").innerHTML = "<thead><tr><th>Month</th><th>Days</th>" + AGG_HEAD + "</tr></thead><tbody>" +
-      (d.monthly.length ? d.monthly.slice().reverse().map(function (m) { return "<tr><td>" + esc(monthLabel(m.month)) + "</td><td>" + m.riding_days + "</td>" + aggCells(m) + "</tr>"; }).join("") : '<tr><td colspan="10">No rides yet</td></tr>') + "</tbody>";
+    $("years").innerHTML = "<thead><tr><th>Year</th><th class=\"opt\">Days</th>" + AGG_HEAD + "</tr></thead><tbody>" +
+      (d.yearly.length ? d.yearly.slice().reverse().map(function (y) { return "<tr><td>" + esc(y.year) + "</td><td class=\"opt\">" + y.riding_days + "</td>" + aggCells(y) + "</tr>"; }).join("") : '<tr><td colspan="10">No rides yet</td></tr>') + "</tbody>";
+    $("months").innerHTML = "<thead><tr><th>Month</th><th class=\"opt\">Days</th>" + AGG_HEAD + "</tr></thead><tbody>" +
+      (d.monthly.length ? d.monthly.slice().reverse().map(function (m) { return "<tr><td>" + esc(monthLabel(m.month)) + "</td><td class=\"opt\">" + m.riding_days + "</td>" + aggCells(m) + "</tr>"; }).join("") : '<tr><td colspan="10">No rides yet</td></tr>') + "</tbody>";
     var list = d.daily.slice().reverse(), shown = state.showAllDays ? list : list.slice(0, 30);
     $("daily").innerHTML = "<thead><tr><th>Day</th>" + AGG_HEAD + "</tr></thead><tbody>" +
-      (shown.length ? shown.map(function (x) { return "<tr><td>" + esc(dayLabel(parseDay(x.date))) + "</td>" + aggCells(x) + "</tr>"; }).join("") : '<tr><td colspan="9">No rides yet</td></tr>') + "</tbody>";
+      (shown.length ? shown.map(function (x) { return "<tr><td>" + esc(tableDay(parseDay(x.date))) + "</td>" + aggCells(x) + "</tr>"; }).join("") : '<tr><td colspan="9">No rides yet</td></tr>') + "</tbody>";
     var more = $("moreDays");
     more.hidden = list.length <= 30;
     more.textContent = state.showAllDays ? "Show the last 30 only" : "Show all " + list.length + " days";
@@ -652,6 +670,20 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
     }
   }
 
+  // On the bike right now? The phone sends this every minute while riding; a "riding" older than
+  // 10 minutes means the phone went quiet (no signal, battery), so it says when it was last seen instead.
+  function renderRiding() {
+    var el = $("riding"), tx = $("ridingText"), l = state.live;
+    if (!l || l.schema !== 1) { el.hidden = true; return; }
+    el.hidden = false;
+    var at = l.as_of ? new Date(l.as_of) : null;
+    var fresh = at && Date.now() - at.getTime() < 10 * 60000;
+    el.classList.toggle("on", !!(l.riding_bike && fresh));
+    if (l.riding_bike && fresh) tx.textContent = "Riding my bike right now";
+    else if (l.riding_bike && at) tx.innerHTML = "Last seen riding my bike " + esc(ago(at)) + "<small>My phone hasn't sent anything since.</small>";
+    else tx.innerHTML = "Not riding my bike right now" + (at ? "<small>Last ride ended " + esc(ago(at)) + "</small>" : "");
+  }
+
   function renderCharts() {
     if (!state.data) return;
     var days = rangeDays(state.data.daily);
@@ -662,7 +694,7 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
 
   function render() {
     var d = state.data;
-    renderSummary(d); renderStreak(d); renderTables(d); renderMeta(d); renderStatus(); renderCharts();
+    renderSummary(d); renderStreak(d); renderTables(d); renderMeta(d); renderStatus(); renderRiding(); renderCharts();
   }
 
   // ---------------------------------------------------------------- controls
@@ -689,7 +721,8 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
       if (!r.data || r.data.schema !== 1) throw new Error("Unknown data format");
       var changed = JSON.stringify(r.data) !== JSON.stringify(state.data);
       state.data = r.data; state.updated = r.updated || state.updated;
-      if (changed) render(); else renderStatus();
+      if (r.live !== undefined) state.live = r.live;
+      if (changed) render(); else { renderStatus(); renderRiding(); }
     }).catch(function (e) {
       if (!state.data) { $("statusText").textContent = "Couldn't load the numbers. Try again in a minute."; }
       console.warn(e);
@@ -697,7 +730,7 @@ footer { color: var(--sub); font-size: 13px; padding: 20px 0 40px; border-top: 1
   }
   refresh();
   setInterval(function () { if (!document.hidden) refresh(); }, 120000);
-  setInterval(renderStatus, 30000);
+  setInterval(function () { renderStatus(); renderRiding(); }, 30000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
 })();
 </script>
