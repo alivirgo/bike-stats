@@ -48,4 +48,4 @@ Every day, month and year: [daily.csv](data/daily.csv), [monthly.csv](data/month
 - "≤ 40" is the share of riding time at 40 km/h or less: a speed shown as 41 or more counts as over.
 - A riding day keeps the streak going when its top speed is 50 km/h or less. Days without riding don't break it.
 - Only rides on the bike count. Once the app has learned the rider's kick-start, a ride counts when the kick was felt just before it; rides in a car or a rickshaw are left out.
-- Only these numbers are published: no places, routes or times of day.
+- Only these numbers are published, and whether I'm on the bike right now: no places or routes.

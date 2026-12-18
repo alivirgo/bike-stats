@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generated": "2026-12-18",
-  "source": "PotReport 1.5, phone GPS",
+  "source": "PotReport 1.7, phone GPS",
   "totals": {
     "distance_km": 1.74,
     "riding_time_h": 0.07,
