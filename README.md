@@ -4,39 +4,40 @@ My motorcycle riding in numbers, recorded by my phone's GPS with my own app, Pot
 
 **[Open the dashboard](https://alivirgo.github.io/bike-stats/)**: charts, a riding calendar and records, updated live from the app.
 
-Data up to 2026-12-20.
+Data up to 2026-12-21.
 
 ## So far
 
 |  |  |
 |:---|---:|
-| Distance ridden | 6.6 km |
-| Riding time | 13 min |
-| Average speed while moving | 30.8 km/h |
+| Distance ridden | 7.1 km |
+| Riding time | 14 min |
+| Average speed while moving | 30.9 km/h |
 | Top speed | 47.7 km/h |
-| Riding days | 2 |
-| Rides | 2 |
-| Riding days in a row with top speed ≤ 50 km/h | 2 (best 2) |
-| Time at or under 40 km/h | 87.8% |
-| Time at or under 45 km/h | 98.8% |
+| Riding days | 3 |
+| Rides | 3 |
+| Riding days in a row with top speed ≤ 50 km/h | 3 (best 3) |
+| Time at or under 40 km/h | 88.7% |
+| Time at or under 45 km/h | 98.9% |
 | Time at or under 50 km/h | 100.0% |
 
 ## By year
 
 |  | Days | Distance | Riding time | Avg km/h | Top km/h | ≤ 40 | ≤ 45 | ≤ 50 |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2026 | 2 | 6.6 km | 13 min | 30.8 | 47.7 | 87.8% | 98.8% | 100.0% |
+| 2026 | 3 | 7.1 km | 14 min | 30.9 | 47.7 | 88.7% | 98.9% | 100.0% |
 
 ## By month
 
 |  | Days | Distance | Riding time | Avg km/h | Top km/h | ≤ 40 | ≤ 45 | ≤ 50 |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2026-12 | 2 | 6.6 km | 13 min | 30.8 | 47.7 | 87.8% | 98.8% | 100.0% |
+| 2026-12 | 3 | 7.1 km | 14 min | 30.9 | 47.7 | 88.7% | 98.9% | 100.0% |
 
-## Last 2 riding days
+## Last 3 riding days
 
 |  | Distance | Riding time | Avg km/h | Top km/h | ≤ 40 | ≤ 45 | ≤ 50 |
 |:---|---:|---:|---:|---:|---:|---:|---:|
+| 2026-12-21 | 0.5 km | 1 min | 32.0 | 39.3 | 100.0% | 100.0% | 100.0% |
 | 2026-12-20 | 0.2 km | 0 min | 21.2 | 32.1 | 100.0% | 100.0% | 100.0% |
 | 2026-12-18 | 6.4 km | 12 min | 31.1 | 47.7 | 87.3% | 98.8% | 100.0% |
 
