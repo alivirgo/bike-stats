@@ -1,2 +1,2 @@
-Month,Riding days,Distance (km),Riding time (min),Average (km/h),Top (km/h),Rides,Time under 40 (%),Time under 45 (%),Time under 50 (%)
-2026-12,5,41.34,77.5,32.0,52.2,9,83.5,98.7,99.9
+Month,Riding days,Distance (km),Riding time (min),Average (km/h),Top (km/h),Rides,Time 0 to 40 km/h (%),Time 41 to 50 km/h (%),Time over 50 km/h (%)
+2026-12,5,42.65,80.6,31.8,52.2,11,84.1,15.8,0.1
