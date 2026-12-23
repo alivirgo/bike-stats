@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bike stats</title>
-<meta name="description" content="Motorcycle riding in numbers: distance, riding time, speeds and how much of it stayed under 40, 45 and 50 km/h. Published live from my phone.">
+<meta name="description" content="Motorcycle riding in numbers: distance, riding time, speeds and how much of it stayed under my own limit. Published live from my phone.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='%231a1a1a' stroke-width='2.5'/%3E%3C/svg%3E">
 <style>
 :root {
@@ -164,7 +164,7 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
   <header class="top">
     <div>
       <h1>Bike stats</h1>
-      <p class="lede">My motorbike rides, recorded live by my phone. I try to stay under 40 km/h.</p>
+      <p class="lede">My motorbike rides, recorded live by my phone.<span id="goalText"></span></p>
     </div>
     <div style="display:flex;gap:14px;align-items:center">
       <div class="status" id="status"><span class="dot"></span><span id="statusText">Loading…</span></div>
@@ -192,7 +192,7 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
     </section>
 
     <section aria-labelledby="h-streak">
-      <h2 id="h-streak">Days in a row under 50 km/h</h2>
+      <h2 id="h-streak">Days in a row under my limit</h2>
       <div class="streak">
         <div class="v" id="streak">–</div>
         <div>
@@ -211,7 +211,7 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
         <button type="button" data-days="0" aria-pressed="false">All</button>
       </div>
       <h3>Kilometres each day</h3>
-      <div class="legend"><span><i class="sw" style="background:var(--bar)"></i>Stayed under 50</span><span><i class="sw" style="background:var(--over)"></i>Went over 50</span></div>
+      <div class="legend"><span><i class="sw" style="background:var(--bar)"></i><span id="keyUnder">Stayed under my limit</span></span><span><i class="sw" style="background:var(--over)"></i><span id="keyOver">Went over it</span></span></div>
       <div class="chart" id="distChart"></div>
       <h3 style="margin-top:34px">Speed each day (km/h)</h3>
       <div class="legend"><span><i class="sw line" style="background:var(--bar)"></i>Average</span><span><i class="sw dotk" style="background:var(--top)"></i>Top speed</span></div>
@@ -242,6 +242,7 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
         <ul class="how">
           <li>Speed comes from my phone's GPS.</li>
           <li>Riding time counts only time moving, not waiting at lights.</li>
+          <li>The limit is the one set in my app. If I change it, every day here is counted again.</li>
           <li>Only these numbers are shared, and whether I'm riding now. <span>No places or routes.</span></li>
         </ul>
       </div>
@@ -261,7 +262,8 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var LIMITS = [40, 50];
+  // What the riding is measured against: set in the app, sent along with the numbers.
+  var GOAL = { limit: 50, lower: 40, alarm: null };
   var state = { data: null, days: 30, showAllDays: false, updated: null };
 
   // ---------------------------------------------------------------- where the data is
@@ -359,13 +361,29 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
   function rows(list) {
     return list.map(function (r) { return '<div class="row"><span class="k">' + esc(r[0]) + "</span><span>" + esc(r[1]) + "</span></div>"; }).join("");
   }
-  // The three speed bands. Shares come from the "at or under 40" and "at or under 50" percentages.
+  // The three speed bands: up to 10 below the limit, from there to the limit, over it.
   var BANDS = [
-    { name: "0 to 40", c: "var(--bar)", ink: "var(--surface)" },
-    { name: "41 to 50", c: "var(--mid2)", ink: "var(--ink)" },
-    { name: "Over 50", c: "var(--over)", ink: "#ffffff" }
+    { name: "", c: "var(--bar)", ink: "var(--surface)" },
+    { name: "", c: "var(--mid2)", ink: "var(--ink)" },
+    { name: "", c: "var(--over)", ink: "#ffffff" }
   ];
-  /** [0-40, 41-50, over 50] in percent, rounded to 0.1 so that they add up to exactly 100; null when unknown. */
+  function applyGoal(d) {
+    var g = d.goal || {};
+    GOAL = { limit: g.limit_kmh || 50, lower: g.lower_kmh || (g.limit_kmh ? g.limit_kmh - 10 : 40), alarm: g.alarm_kmh || null };
+    BANDS[0].name = "0 to " + GOAL.lower;
+    BANDS[1].name = (GOAL.lower + 1) + " to " + GOAL.limit;
+    BANDS[2].name = "Over " + GOAL.limit;
+    $("goalText").textContent = " I try to stay under " + GOAL.limit + " km/h" + (GOAL.alarm ? "; an alarm rings above " + GOAL.alarm + "." : ".");
+    $("h-streak").textContent = "Days in a row under " + GOAL.limit + " km/h";
+    $("keyUnder").textContent = "Stayed under " + GOAL.limit;
+    $("keyOver").textContent = "Went over " + GOAL.limit;
+  }
+  /** Did this day go over the limit? Null when unknown. Numbers from before app version 2.0 only know about 50. */
+  function wentOver(x) {
+    if (x.over_limit !== undefined) return x.over_limit;
+    return x.top_under_50 == null ? null : !x.top_under_50;
+  }
+  /** Shares from the "at or under 40" and "at or under 50" percentages (before version 2.0), rounded to 0.1 so that they add up to exactly 100; null when unknown. */
   function bands(u40, u50) {
     if (u40 == null || u50 == null || isNaN(u40) || isNaN(u50)) return null;
     var a = Math.min(100, Math.max(0, u40)), c = Math.min(100, Math.max(0, 100 - u50));
@@ -383,7 +401,7 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
     return "<b>" + esc(dayLabel(date)) + "</b>" + rows([
       ["Distance", km(d.distance_km) + " km"], ["Riding time", hm(d.riding_time_min)],
       ["Average", num(d.avg_kmh, 1) + " km/h"], ["Top", num(d.top_kmh, 1) + " km/h"],
-      ["0 to 40 km/h", pct(bandsOf(d)[0])], ["41 to 50 km/h", pct(bandsOf(d)[1])], ["Over 50 km/h", pct(bandsOf(d)[2])], ["Rides", d.rides]
+      [BANDS[0].name + " km/h", pct(bandsOf(d)[0])], [BANDS[1].name + " km/h", pct(bandsOf(d)[1])], [BANDS[2].name + " km/h", pct(bandsOf(d)[2])], ["Rides", d.rides]
     ]);
   }
 
@@ -394,7 +412,7 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
   function renderSummary(d) {
     var t = d.totals;
     $("totalKm").innerHTML = km(t.distance_km) + "<small>km</small>";
-    var hours = t.riding_time_h == null ? null : t.riding_time_h * 60;
+    var hours = t.riding_time_min != null ? t.riding_time_min : t.riding_time_h == null ? null : t.riding_time_h * 60;
     $("tiles").innerHTML =
       tile(hm(hours), "", "Riding time") +
       tile(num(t.avg_kmh, 1), "km/h", "Average speed") +
@@ -403,8 +421,8 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
       tile(num(t.rides), "", "Rides") +
       tile(t.riding_days ? km(t.distance_km / t.riding_days) : "–", "km", "Per riding day");
 
-    // Where the riding time went, in three bands that add up to 100%: 0-40, 41-50, over 50.
-    var split = bands(t.pct_time_under_40, t.pct_time_under_50);
+    // Where the riding time went, in three bands that add up to 100%.
+    var split = t.pct_low !== undefined ? (t.pct_low == null ? null : [t.pct_low, t.pct_mid, t.pct_over]) : bands(t.pct_time_under_40, t.pct_time_under_50);
     var parts = BANDS.map(function (b, i) { return { name: b.name, v: split ? split[i] : null, c: b.c, ink: b.ink }; });
     $("limits").innerHTML = parts.map(function (x) {
       var v = x.v;
@@ -444,19 +462,21 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
 
   function renderStreak(d) {
     var t = d.totals;
-    var s = t.streak_under_50_days, best = t.best_streak_under_50_days;
+    var s = t.streak_days !== undefined ? t.streak_days : t.streak_under_50_days;
+    var best = t.best_streak_days !== undefined ? t.best_streak_days : t.best_streak_under_50_days;
+    var over = d.daily.filter(function (x) { return wentOver(x) === true; }).length;
     $("streak").innerHTML = num(s) + "<small>" + (s === 1 ? "day" : "days") + "</small>";
     var chain = $("chain");
     chain.innerHTML = "";
     var last = d.daily.slice(-60);
     last.forEach(function (x) {
       var i = document.createElement("i");
-      if (x.top_under_50 === false) i.className = "over";
+      if (wentOver(x)) i.className = "over";
       i.title = x.date + ": top " + num(x.top_kmh, 1) + " km/h";
       chain.appendChild(i);
     });
     $("streakNote").textContent = (best != null ? "Best: " + num(best) + (best === 1 ? " day" : " days") + ". " : "") +
-      (last.length ? "A red square is a day over 50 km/h." : "No riding days yet.");
+      (last.length ? "Over " + GOAL.limit + " on " + over + " of " + d.daily.length + (d.daily.length === 1 ? " day" : " days") + ", shown in red." : "No riding days yet.");
   }
 
   // ---------------------------------------------------------------- charts
@@ -513,7 +533,7 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
     days.forEach(function (x, i) {
       if (!x.d || !x.d.distance_km) return;
       ridden++; total += x.d.distance_km;
-      var over = x.d.top_under_50 === false;
+      var over = wentOver(x.d) === true;
       var path = topRound(null, xOf(i) - bw / 2, yOf(x.d.distance_km), bw, base, bw >= 8 ? 4 : bw / 2);
       if (path) el("path", { d: path, fill: over ? "var(--over)" : "var(--bar)" }, svg);
     });
@@ -544,7 +564,7 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
     if (!pts.length) { host.innerHTML = '<div class="empty">No rides yet.</div>'; return; }
     var W = host.clientWidth || 600, H = 230, L = 42, R = 64, T = 12, B = 30;
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, height: H, role: "img" }, host);
-    var max = 60; pts.forEach(function (p) { if (p.d.top_kmh > max) max = p.d.top_kmh; });
+    var max = Math.max(60, GOAL.limit + 5); pts.forEach(function (p) { if (p.d.top_kmh > max) max = p.d.top_kmh; });
     var step = niceStep(max, 4), top = Math.ceil(max / step) * step;
     var pw = W - L - R, ph = H - T - B, base = T + ph, slot = pw / days.length;
     function yOf(v) { return base - v / top * ph; }
@@ -554,21 +574,20 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
       var t = el("text", { x: L - 8, y: yOf(v) + 4, "text-anchor": "end" }, svg); t.textContent = num(v);
     }
     el("line", { x1: L, x2: W - R, y1: base + 0.5, y2: base + 0.5, class: "base" }, svg);
-    LIMITS.forEach(function (l) {
-      el("line", { x1: L, x2: W - R, y1: yOf(l), y2: yOf(l), class: "ref" }, svg);
-      var t = el("text", { x: W - R + 6, y: yOf(l) + 4 }, svg); t.textContent = l + (l === 50 ? " km/h" : "");
-    });
+    el("line", { x1: L, x2: W - R, y1: yOf(GOAL.limit), y2: yOf(GOAL.limit), class: "ref" }, svg);
+    el("text", { x: W - R + 6, y: yOf(GOAL.limit) - 3 }, svg).textContent = "My limit";
+    el("text", { x: W - R + 6, y: yOf(GOAL.limit) + 12 }, svg).textContent = GOAL.limit + " km/h";
     xLabels(svg, days, xOf, base);
     var dLine = pts.map(function (p, k) { return (k ? "L" : "M") + xOf(p.i).toFixed(1) + "," + yOf(p.d.avg_kmh).toFixed(1); }).join("");
     el("path", { d: dLine, fill: "none", stroke: "var(--bar)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
     var r = pts.length > 120 ? 2.5 : 4;
     pts.forEach(function (p) {
       if (p.d.top_kmh == null) return;
-      el("circle", { cx: xOf(p.i), cy: yOf(p.d.top_kmh), r: r, fill: p.d.top_kmh >= 50.5 ? "var(--over)" : "var(--top)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
+      el("circle", { cx: xOf(p.i), cy: yOf(p.d.top_kmh), r: r, fill: wentOver(p.d) ? "var(--over)" : "var(--top)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
     });
     var lastP = pts[pts.length - 1];
     el("circle", { cx: xOf(lastP.i), cy: yOf(lastP.d.avg_kmh), r: 4, fill: "var(--bar)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
-    svg.setAttribute("aria-label", "Average and top speed per riding day, with lines at 40, 45 and 50 km/h.");
+    svg.setAttribute("aria-label", "Average and top speed per riding day, with a line at the limit of " + GOAL.limit + " km/h.");
     var cross = el("line", { x1: 0, x2: 0, y1: T, y2: base, class: "cross", opacity: 0, "pointer-events": "none" }, svg);
     svg.addEventListener("pointermove", function (e) {
       var rr = svg.getBoundingClientRect(), x = (e.clientX - rr.left) * (W / rr.width);
@@ -610,7 +629,7 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
         var d = byDate[iso(dt)], lv = heatLevel(d ? d.distance_km : 0);
         var x = Lw + w * pitch, y = Tm + r * pitch;
         el("rect", { x: x, y: y, width: cell, height: cell, rx: 3, fill: "var(--heat" + lv + ")" }, svg);
-        if (d && d.top_under_50 === false && cell >= 8) el("circle", { cx: x + cell / 2, cy: y + cell / 2, r: 2.5, fill: "var(--over)" }, svg);
+        if (d && wentOver(d) && cell >= 8) el("circle", { cx: x + cell / 2, cy: y + cell / 2, r: 2.5, fill: "var(--over)" }, svg);
         cells.push({ x: x, y: y, date: dt, d: d || null });
       }
     }
@@ -626,19 +645,23 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
     key.innerHTML = "<span>Less</span>" + [0, 1, 2, 3, 4, 5].map(function (l) {
       var label = l === 0 ? "No riding" : HEAT[l - 1] + (l < 5 ? "–" + HEAT[l] : "+") + " km";
       return '<i style="background:var(--heat' + l + ')" title="' + label + '"></i>';
-    }).join("") + '<span>More</span><span style="margin-left:14px;display:inline-flex;align-items:center;gap:6px"><i style="width:6px;height:6px;border-radius:50%;background:var(--over)"></i>Top speed over 50 km/h</span>' +
+    }).join("") + '<span>More</span><span style="margin-left:14px;display:inline-flex;align-items:center;gap:6px"><i style="width:6px;height:6px;border-radius:50%;background:var(--over)"></i>Top speed over ' + GOAL.limit + ' km/h</span>' +
       '<span style="margin-left:14px">Steps: 0, 5, 15, 30, 60 km</span>';
   }
 
   // ---------------------------------------------------------------- tables
-  function bandsOf(a) { return bands(a.pct_under_40, a.pct_under_50) || [null, null, null]; }
+  function bandsOf(a) {
+    if (a.pct_low !== undefined) return [a.pct_low, a.pct_mid, a.pct_over];
+    return bands(a.pct_under_40, a.pct_under_50) || [null, null, null];
+  }
   function aggCells(a) {
     var b = bandsOf(a);
-    return "<td>" + km(a.distance_km) + "</td><td class=\"opt\">" + hm(a.riding_time_min) + "</td><td>" + num(a.avg_kmh, 1) + "</td><td" + (a.top_kmh >= 50.5 ? ' class="over"' : "") + ">" + num(a.top_kmh, 1) +
+    return "<td>" + km(a.distance_km) + "</td><td class=\"opt\">" + hm(a.riding_time_min) + "</td><td>" + num(a.avg_kmh, 1) + "</td><td" + (a.top_kmh >= GOAL.limit + 0.5 ? ' class="over"' : "") + ">" + num(a.top_kmh, 1) +
       "</td><td class=\"opt\">" + num(a.rides) + "</td><td>" + pct(b[0]) + "</td><td class=\"opt\">" + pct(b[1]) + "</td><td" + (b[2] > 0 ? ' class="over"' : "") + ">" + pct(b[2]) + "</td>";
   }
-  var AGG_HEAD = "<th>Km</th><th class=\"opt\">Time</th><th>Avg</th><th>Top</th><th class=\"opt\">Rides</th><th>0–40</th><th class=\"opt\">41–50</th><th>Over 50</th>";
   function renderTables(d) {
+    var AGG_HEAD = "<th>Km</th><th class=\"opt\">Time</th><th>Avg</th><th>Top</th><th class=\"opt\">Rides</th><th>0–" + GOAL.lower +
+      "</th><th class=\"opt\">" + (GOAL.lower + 1) + "–" + GOAL.limit + "</th><th>Over " + GOAL.limit + "</th>";
     $("years").innerHTML = "<thead><tr><th>Year</th><th class=\"opt\">Days</th>" + AGG_HEAD + "</tr></thead><tbody>" +
       (d.yearly.length ? d.yearly.slice().reverse().map(function (y) { return "<tr><td>" + esc(y.year) + "</td><td class=\"opt\">" + y.riding_days + "</td>" + aggCells(y) + "</tr>"; }).join("") : '<tr><td colspan="10">No rides yet</td></tr>') + "</tbody>";
     $("months").innerHTML = "<thead><tr><th>Month</th><th class=\"opt\">Days</th>" + AGG_HEAD + "</tr></thead><tbody>" +
@@ -694,6 +717,7 @@ footer { color: var(--sub); font-size: 14px; padding: 20px 0 40px; border-top: 1
 
   function render() {
     var d = state.data;
+    applyGoal(d);
     renderSummary(d); renderStreak(d); renderTables(d); renderMeta(d); renderStatus(); renderRiding(); renderCharts();
   }
 
