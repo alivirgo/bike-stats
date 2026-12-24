@@ -10,35 +10,35 @@ Data up to 2026-12-24.
 
 |  |  |
 |:---|---:|
-| Distance ridden | 58.4 km |
-| Riding time | 1 h 58 min |
+| Distance ridden | 58.9 km |
+| Riding time | 1 h 59 min |
 | Average speed while moving | 29.6 km/h |
 | Top speed | 52.2 km/h |
 | Riding days | 6 |
 | Rides | 17 |
 | Riding days in a row under 50 km/h | 2 (best 3) |
 | Days over 50 km/h | 1 of 6 |
-| Riding time 0 to 40 km/h | 86.8% |
-| Riding time 41 to 50 km/h | 13.1% |
+| Riding time 0 to 40 km/h | 86.9% |
+| Riding time 41 to 50 km/h | 13.0% |
 | Riding time over 50 km/h | 0.1% |
 
 ## By year
 
 |  | Days | Distance | Riding time | Avg km/h | Top km/h | 0 to 40 | 41 to 50 | Over 50 |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2026 | 6 | 58.4 km | 1 h 58 min | 29.6 | 52.2 | 86.8% | 13.1% | 0.1% |
+| 2026 | 6 | 58.9 km | 1 h 59 min | 29.6 | 52.2 | 86.9% | 13.0% | 0.1% |
 
 ## By month
 
 |  | Days | Distance | Riding time | Avg km/h | Top km/h | 0 to 40 | 41 to 50 | Over 50 |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2026-12 | 6 | 58.4 km | 1 h 58 min | 29.6 | 52.2 | 86.8% | 13.1% | 0.1% |
+| 2026-12 | 6 | 58.9 km | 1 h 59 min | 29.6 | 52.2 | 86.9% | 13.0% | 0.1% |
 
 ## Last 6 riding days
 
 |  | Distance | Riding time | Avg km/h | Top km/h | 0 to 40 | 41 to 50 | Over 50 |
 |:---|---:|---:|---:|---:|---:|---:|---:|
-| 2026-12-24 | 5.9 km | 12 min | 29.3 | 48.7 | 87.5% | 12.5% | 0.0% |
+| 2026-12-24 | 6.4 km | 13 min | 29.3 | 48.7 | 88.5% | 11.5% | 0.0% |
 | 2026-12-23 | 17.2 km | 39 min | 26.6 | 47.1 | 87.7% | 12.3% | 0.0% |
 | 2026-12-22 | 14.1 km | 26 min | 32.2 | 52.2 | 83.8% | 15.8% | 0.4% |
 | 2026-12-21 | 14.7 km | 29 min | 30.8 | 48.1 | 87.7% | 12.3% | 0.0% |
